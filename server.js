@@ -11,10 +11,12 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocket.Server({ server });
 
 wss.on("connection", (clientWs, req) => {
-  const urlObj = new URL(req.url, `http://${req.headers.host}`);
-  const appId = urlObj.searchParams.get("app_id") || "351IXYsDOWMrFUPXIWRvN";
+  const urlObj = new URL(req.url, http://${req.headers.host});
+  const appId = urlObj.searchParams.get("app_id") || "1089";
 
-  const derivUrl = `wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId)}`;
+  const derivUrl = wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId)};
+  console.log("Conectando na Deriv com app_id:", appId, "->", derivUrl);
+
   const derivWs = new WebSocket(derivUrl);
 
   const queue = [];
@@ -22,6 +24,7 @@ wss.on("connection", (clientWs, req) => {
 
   derivWs.on("open", () => {
     derivReady = true;
+    console.log("Conectado na Deriv com sucesso!");
     while (queue.length > 0 && derivWs.readyState === WebSocket.OPEN) {
       derivWs.send(queue.shift());
     }
@@ -55,12 +58,27 @@ wss.on("connection", (clientWs, req) => {
     }
   };
 
-  derivWs.on("close", () => closeBoth(1000, "Deriv closed"));
-  derivWs.on("error", () => closeBoth(1011, "Deriv WS error"));
+  derivWs.on("unexpected-response", (request, response) => {
+    console.error("Resposta inesperada da Deriv HTTP status:", response.statusCode);
+  });
+
+  derivWs.on("close", (code, reason) => {
+    console.log("Deriv fechou conexão:", code, reason ? reason.toString() : "");
+    closeBoth(1000, "Deriv closed");
+  });
+
+  derivWs.on("error", (err) => {
+    console.error("ERRO DERIV WS:", err && err.message ? err.message : err);
+    closeBoth(1011, "Deriv WS error");
+  });
+
   clientWs.on("close", () => closeBoth());
-  clientWs.on("error", () => closeBoth());
+  clientWs.on("error", (err) => {
+    console.error("ERRO CLIENT WS:", err && err.message ? err.message : err);
+    closeBoth();
+  });
 });
 
 server.listen(PORT, () => {
-  console.log(`Proxy rodando na porta ${PORT}`);
+  console.log(Proxy rodando na porta ${PORT});
 });
