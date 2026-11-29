@@ -11,10 +11,10 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocket.Server({ server });
 
 wss.on("connection", (clientWs, req) => {
-  const urlObj = new URL(req.url, http://${req.headers.host});
+  const urlObj = new URL(req.url, `http://${req.headers.host}`);
   const appId = urlObj.searchParams.get("app_id") || "1089";
 
-  const derivUrl = wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId)};
+  const derivUrl = `wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId)}`;
   console.log("Conectando na Deriv com app_id:", appId, "->", derivUrl);
 
   const derivWs = new WebSocket(derivUrl);
@@ -80,5 +80,5 @@ wss.on("connection", (clientWs, req) => {
 });
 
 server.listen(PORT, () => {
-  console.log(Proxy rodando na porta ${PORT});
+  console.log(`Proxy rodando na porta ${PORT}`);
 });
