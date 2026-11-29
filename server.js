@@ -17,7 +17,13 @@ wss.on("connection", (clientWs, req) => {
   const derivUrl = `wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId)}`;
   console.log("Conectando na Deriv com app_id:", appId, "->", derivUrl);
 
-  const derivWs = new WebSocket(derivUrl);
+  const derivWs = new WebSocket(derivUrl, {
+    headers: {
+      Origin: "https://app.deriv.com",
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    },
+  });
 
   const queue = [];
   let derivReady = false;
